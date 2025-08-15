@@ -1,0 +1,23 @@
+// Package hio (HTTO I/O) offers helpers for HTTP input and output handling.
+package hio
+
+import "net/http"
+
+// Handler is a chainable [http.Handler] implementation.
+type Handler func(http.ResponseWriter, *http.Request) Handler
+
+// ServeHTTP runs the [Handler] chain until one returns nil
+func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	next := h(w, r)
+	if next != nil {
+		next.ServeHTTP(w, r) // recursive call
+	}
+}
+
+func (h Handler) ServeHTTP2(w http.ResponseWriter, r *http.Request) {
+	next := h(w, r)
+	if next == nil {
+		return
+	}
+	next.ServeHTTP(w, r) // recursive call
+}
